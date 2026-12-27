@@ -12,28 +12,32 @@ import org.json.*;
 final class Updater {
     static final String API="https://api.github.com/repos/iyad02227-boop/Luma-Studio/releases/latest";
     static final String ACTION="io.luma.studio.INSTALL_STATUS";
-    static void check(Activity a){
+    private static boolean busy;
+    static void check(Activity a,boolean manual){
+        if(busy){if(manual)say(a,"Already checking...");return;}
+        busy=true;
         new Thread(()->{
             try{
                 HttpURLConnection c=open(API);
-                if(c.getResponseCode()!=200)return;
+                if(c.getResponseCode()!=200){if(manual)say(a,"Update check failed: HTTP "+c.getResponseCode());busy=false;return;}
                 ByteArrayOutputStream o=new ByteArrayOutputStream();
                 try(InputStream in=c.getInputStream()){copy(in,o);}
                 JSONObject r=new JSONObject(o.toString("UTF-8"));
                 String tag=r.getString("tag_name").replaceFirst("^v","");
-                if(!newer(tag,a.getPackageManager().getPackageInfo(a.getPackageName(),0).versionName))return;
+                if(!newer(tag,a.getPackageManager().getPackageInfo(a.getPackageName(),0).versionName)){if(manual)say(a,"You have the latest version.");busy=false;return;}
                 JSONArray files=r.getJSONArray("assets");
                 for(int i=0;i<files.length();i++){
                     JSONObject f=files.getJSONObject(i);
                     if(!f.getString("name").endsWith(".apk"))continue;
                     String url=f.getString("browser_download_url");long size=f.getLong("size");
-                    a.runOnUiThread(()->{if(a.isFinishing())return;
+                    a.runOnUiThread(()->{if(a.isFinishing()){busy=false;return;}
                         new AlertDialog.Builder(a).setTitle("Update available: "+tag)
                             .setMessage(r.optString("body")+"\n\nSize: "+size/1048576+" MB. Installing restarts the app, so save your work in Linux first.")
-                            .setPositiveButton("Update",(d,w)->install(a,url,size)).setNegativeButton("Later",null).show();});
+                            .setPositiveButton("Update",(d,w)->install(a,url,size)).setNegativeButton("Later",null).setOnDismissListener(d->busy=false).show();});
                     return;
                 }
-            }catch(Exception ignored){}
+                if(manual)say(a,"The latest release has no APK yet.");busy=false;
+            }catch(Exception e){busy=false;if(manual)say(a,"Update check failed: "+e.getMessage());}
         }).start();
     }
     static boolean newer(String x,String y){

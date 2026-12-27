@@ -34,7 +34,7 @@ final class Spec {
         JSONObject o=new JSONObject(json);
         id=o.getString("id");name=o.getString("name");user=o.getString("user");
         os=o.getInt("os");gui=o.getInt("gui");mask=o.getInt("mask");
-        sound=o.getBoolean("sound");remote=o.optBoolean("remote");ready=o.optBoolean("ready");
+        sound=o.getBoolean("sound");remote=false;ready=o.optBoolean("ready");
         res=o.optInt("res",1);ram=o.optInt("ram");storage=o.optInt("storage",6);
         if(!id.matches("[a-f0-9-]{36}")||!validUser(user)||os<0||os>=4||gui<0||gui>3)throw new JSONException("Invalid profile");
     }

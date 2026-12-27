@@ -130,6 +130,7 @@ abstract class Panel extends Activity {
         tile("i-folder","Import container","Restore a .tar.gz backup",false,()->startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),43));
         tile("i-terminal","Session log","Diagnostics and touch controls",false,this::details);
+        tile("i-folder","Check for updates","Get the newest version from GitHub",false,()->Updater.check(this,true));
         nav(0);
     }
     protected void onActivityResult(int req,int result,Intent data){
@@ -195,7 +196,6 @@ abstract class Panel extends Activity {
             tile("i-hard-drive","After installation","~"+Spec.size(s.estimate(true))+" plus caches",false,null);
             small("Base archive "+Spec.bytes[s.os]+" bytes. Repository updates can change the final size.");
             for(int i=0;i<Spec.apps.length;i++)if(s.has(i))small("+  "+Spec.apps[i]);
-            tile("i-laptop","Allow Luma Link",s.remote?"Ask before every connection":"Off • local sessions only",s.remote,()->{s.remote=!s.remote;wizard(4);});
             small("Keep this screen open during setup. A container uses PRoot and shares Android’s app sandbox.");
             footer("Create container",()->{if(s.estimate(true)>s.storage*1024L)s.storage=(int)(s.estimate(true)/1024)+2;run(s,0,password,imported,null);});return;
         }
@@ -386,10 +386,10 @@ abstract class Panel extends Activity {
         bar=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);bar.setProgressTintList(android.content.res.ColorStateList.valueOf(green));bar.setIndeterminate(true);page.addView(bar,-1,dp(15));gap(20);
         detail=label("",12,dim,false);detail.setTypeface(Typeface.MONOSPACE);page.addView(detail,-1,-2);gap(18);footer("Session log",this::details);
     }
+    @Override protected void onStart(){super.onStart();if(step<0)Updater.check(this,false);}
     @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)cache.clear();}
     @Override protected void onPostCreate(android.os.Bundle state){
         super.onPostCreate(state);
-        if(state==null)Updater.check(this);
         android.content.SharedPreferences p=getSharedPreferences("keepalive",MODE_PRIVATE);
         if(p.getBoolean("asked",false))return;
         new android.app.AlertDialog.Builder(this).setTitle("Keep Linux running")

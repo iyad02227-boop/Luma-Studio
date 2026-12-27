@@ -7,6 +7,8 @@
 [![Download](https://img.shields.io/github/v/release/iyad02227-boop/Luma-Studio?label=Download%20APK&style=for-the-badge)](https://github.com/iyad02227-boop/Luma-Studio/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/iyad02227-boop/Luma-Studio/total?style=for-the-badge)](https://github.com/iyad02227-boop/Luma-Studio/releases)
 
+<a href="https://github.com/iyad02227-boop/Luma-Studio/releases/latest/download/Luma-Studio.apk"><img src="https://img.shields.io/badge/%E2%AC%87%20Download-Luma%20Studio%20APK-2ea44f?style=for-the-badge&logo=android&logoColor=white" height="56" alt="Download APK"></a>
+
 ![Luma desktop](docs/Luma-Studio-dock.png)
 
 </div>

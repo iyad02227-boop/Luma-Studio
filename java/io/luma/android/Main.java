@@ -23,12 +23,30 @@ public class Main extends Panel {
     long last;
     String phase="";
     public void onCreate(Bundle b){
-        super.onCreate(b);
+        super.onCreate(b);startLog();
         getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);
-        line("Luma Studio 1.4  /  "+Build.MODEL+"  /  API "+Build.VERSION.SDK_INT+"  /  "+Build.SUPPORTED_ABIS[0]);
+        line("Luma Studio  /  "+Build.MODEL+"  /  API "+Build.VERSION.SDK_INT+"  /  "+Build.SUPPORTED_ABIS[0]);
         home();
     }
-    synchronized void line(String msg){log.append(msg).append('\n');if(log.length()>12000)log.delete(0,log.length()-9500);}
+    synchronized void line(String msg){log.append(msg).append('\n');save(msg);if(log.length()>12000)log.delete(0,log.length()-9500);}
+    private void save(String msg){
+        File f=new File(getFilesDir(),"session.log");
+        if(f.length()>200000)f.renameTo(new File(getFilesDir(),"session.old.log"));
+        try(Writer w=new OutputStreamWriter(new FileOutputStream(f,true),"UTF-8")){
+            w.write(new java.text.SimpleDateFormat("MM-dd HH:mm:ss ",Locale.US).format(new Date())+msg+"\n");
+        }catch(IOException ignored){}
+    }
+    private void startLog(){
+        try{
+            File f=new File(getFilesDir(),"session.log");
+            if(f.exists()){String old=new String(java.nio.file.Files.readAllBytes(f.toPath()),"UTF-8");log.append(old.substring(Math.max(0,old.length()-8000)));}
+            line("=== Luma "+getPackageManager().getPackageInfo(getPackageName(),0).versionName+" | "+Build.MANUFACTURER+" "+Build.MODEL+" | Android API "+Build.VERSION.SDK_INT+" | "+Build.SUPPORTED_ABIS[0]);
+            if(Build.VERSION.SDK_INT>=30)for(android.app.ApplicationExitInfo x:getSystemService(android.app.ActivityManager.class).getHistoricalProcessExitReasons(null,0,3))
+                line("Earlier app exit: reason="+x.getReason()+" status="+x.getStatus()+" "+x.getDescription());
+        }catch(Exception e){line(e.toString());}
+        Thread.UncaughtExceptionHandler before=Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t,e)->{line("CRASH "+android.util.Log.getStackTraceString(e));if(before!=null)before.uncaughtException(t,e);});
+    }
     synchronized void details(){
         String data="Slide to move • Tap to click • Double tap for menu • Hold and drag • Scroll with two fingers. Hold the keyboard icon for shortcuts. Pinch to resize terminal text.\n\n"+log;
         new AlertDialog.Builder(this).setTitle("Session log").setMessage(data).setNegativeButton("Close",null)
@@ -197,7 +215,7 @@ public class Main extends Panel {
                 try{if(g.child!=null&&g.child.waitFor(2,TimeUnit.SECONDS))line("Session exit "+g.child.exitValue());Thread.sleep(300);}catch(InterruptedException ignored){}}}
             finally{
                 running=null;Thread.interrupted();if(conn!=null)conn.close();client=null;
-                boolean normal=ok||g.stopped,completed=ok;g.stop();
+                boolean normal=ok||g.stopped,completed=ok;line("Session ended: ok="+ok+" stoppedByUser="+g.stopped);g.stop();
                 try{if(g.child!=null&&!g.child.waitFor(3,TimeUnit.SECONDS))g.child.destroyForcibly();}catch(Exception ignored){}
                 runOnUiThread(()->{
                     if(guest!=g||isDestroyed())return;
@@ -205,7 +223,7 @@ public class Main extends Panel {
                     stopService(new Intent(this,RunService.class));
                     getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                     getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-                    home();if(!normal)details();else if(setup&&completed)note("Container ready");
+                    home();if(!normal||(desktop&&!g.stopped))details();else if(setup&&completed)note("Container ready");
                 });
             }
         });

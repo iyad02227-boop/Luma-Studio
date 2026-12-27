@@ -28,10 +28,17 @@ if [[ $audio != 0 ]];then
         parec --raw --device=luma.monitor --format=s16le --rate=44100 --channels=2 --latency-msec=55 >&3 &
     fi
 fi
+# clear what an interrupted session left behind, or the new X server refuses to start
+for p in /proc/[0-9]*; do
+    c=$(tr '\0' ' ' 2>/dev/null <"$p/cmdline") || continue
+    case $c in *Xtigervnc\ :41\ *|*Xvnc\ :41\ *|*unix\ socket=/tmp/luma-pulse*) echo "Luma: stopping leftover process ${p#/proc/}"; kill "${p#/proc/}" 2>/dev/null || true;; esac
+done
+sleep 0.5
+rm -f /tmp/.X41-lock /tmp/.X11-unix/X41 /tmp/rfb /tmp/luma-pulse
 serverbin=$(command -v Xtigervnc || command -v Xvnc)
 "$serverbin" "$DISPLAY" -geometry "$geometry" -depth 24 -dpi 104 -desktop Luma \
  -AlwaysShared -rfbport -1 -rfbunixpath /tmp/rfb -SecurityTypes None -auth "$XAUTHORITY" \
- -nolisten tcp -extension MIT-SHM -extension GLX -noreset &
+ -nolisten tcp -nolisten local -extension MIT-SHM -extension GLX -noreset &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 for i in {1..200}; do
@@ -51,7 +58,17 @@ if [[ -s /etc/luma/open ]];then
     (sleep 6; $app) &
 fi
 rc=0
-start_desktop || rc=$?
+for try in 1 2 3; do
+    rc=0; began=$SECONDS
+    start_desktop || rc=$?
+    ran=$((SECONDS-began))
+    echo "Luma: desktop run $try ended, code $rc after ${ran}s"
+    # a normal log out is a clean exit after the desktop has been up for a while
+    if (( rc == 0 && ran >= 20 )); then break; fi
+    (( rc )) || rc=1
+    kill -0 "$server" 2>/dev/null || { echo 'Luma: X server stopped'; break; }
+    sleep 1
+done
 echo "Luma: desktop exited with code $rc"
 if (( rc ));then
     # Keep the X server alive so the viewer stays connected and errors stay readable.

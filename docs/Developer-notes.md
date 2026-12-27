@@ -16,9 +16,7 @@ The desktop screenshots were captured in a Linux test session. Hardware and proc
 2. Tap **+**, then choose Debian Bookworm, Luma and Minimal for a first test. Set a Linux username and password, review approximate download and installed sizes and create the container. Keep the screen open while packages install. A failed package stage can be retried from the container card.
 3. Choose Terminal or Desktop. You can start terminal-only, then add a desktop in container settings. The maintenance shell runs as guest administrator. Linux signs in automatically. The password has no role in unlocking the Android app.
 4. In desktop mode, slide one finger as a trackpad, tap to click, double tap for the context menu, hold to drag and scroll with two fingers. Tap the floating keyboard icon to type. Hold it for shortcuts. The terminal uses the Termux view, emulator and PTY with extra keys. It runs the distribution's Bash, so install packages with apt or pacman.
-5. For PC access, install Luma Link, enable it in settings and end the current session. Follow [the Link instructions](link/README.md). Do not expose VNC or ADB to the internet.
 
-![Luma Link running on a Linux test desktop](docs/Luma-Link.png)
 
 ## Scope
 
