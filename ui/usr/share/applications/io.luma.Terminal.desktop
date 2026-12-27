@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Luma Terminal
+Icon=/usr/share/luma/icons/6.svg
+Exec=luma-terminal
+Type=Application
+Categories=System;TerminalEmulator;
+OnlyShowIn=X-Luma;
+StartupWMClass=Luma Terminal

@@ -1,0 +1,4 @@
+<!-- Lucide keyboard 0.468.0, adapted from the Luma symbol. See notices/Lucide-LICENSE. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+<path android:strokeColor="#FFFFFFFF" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M10,8h0.01 M12,12h0.01 M14,8h0.01 M16,12h0.01 M18,8h0.01 M6,8h0.01 M7,16h10 M8,12h0.01 M4,4H20Q22,4 22,6V18Q22,20 20,20H4Q2,20 2,18V6Q2,4 4,4Z"/>
+</vector>

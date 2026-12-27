@@ -1,0 +1,2 @@
+#!/bin/sh
+exec zenity --info --text='Use Android screen lock to secure this session.'

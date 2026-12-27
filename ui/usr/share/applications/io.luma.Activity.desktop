@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Luma Activity
+Name[ar]=مراقب نشاط Luma
+Comment=System resources and processes
+Icon=/usr/share/luma/icons/11.svg
+Exec=luma-activity
+Type=Application
+Categories=System;Monitor;
+OnlyShowIn=X-Luma;
+StartupWMClass=Luma Activity

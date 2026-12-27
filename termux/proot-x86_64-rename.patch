@@ -1,0 +1,59 @@
+diff --git a/src/syscall/syscall.c b/src/syscall/syscall.c
+index bc07c9f..e491130 100644
+--- a/src/syscall/syscall.c
++++ b/src/syscall/syscall.c
+@@ -1,3 +1,4 @@
++#include <fcntl.h>
+ /* -*- c-set-style: "K&R"; c-basic-offset: 8 -*-
+  *
+  * This file is part of PRoot.
+@@ -185,6 +186,20 @@ static bool translate_syscall_stage(Tracee *tracee, bool may_finish_at_enter)
+ 		 * requested by the tracee, it is not a syscall
+ 		 * chained by PRoot.  */
+ 		if (tracee->chain.syscalls == NULL) {
++			#ifdef ARCH_X86_64
++			/* Android's seccomp filter rejects rename(2) on x86_64. */
++			tracee->luma_rename = get_sysnum(tracee, CURRENT) == PR_rename;
++			if (tracee->luma_rename) {
++				int i;
++				for (i = 0; i < 4; i++)
++					tracee->luma_args[i] = peek_reg(tracee, CURRENT, SYSARG_1 + i);
++				set_sysnum(tracee, PR_renameat);
++				poke_reg(tracee, SYSARG_1, AT_FDCWD);
++				poke_reg(tracee, SYSARG_2, tracee->luma_args[0]);
++				poke_reg(tracee, SYSARG_3, AT_FDCWD);
++				poke_reg(tracee, SYSARG_4, tracee->luma_args[1]);
++			}
++#endif
+ 			save_current_regs(tracee, ORIGINAL);
+ 			status = translate_syscall_enter(tracee);
+ 			save_current_regs(tracee, MODIFIED);
+@@ -266,6 +281,15 @@ static bool translate_syscall_stage(Tracee *tracee, bool may_finish_at_enter)
+ 		/* By default, restore original register values at the
+ 		 * end of this stage.  */
+ 		tracee->restore_original_regs = true;
++#ifdef ARCH_X86_64
++		if (tracee->luma_rename) {
++			tracee->_regs[ORIGINAL].rdi = tracee->luma_args[0];
++			tracee->_regs[ORIGINAL].rsi = tracee->luma_args[1];
++			tracee->_regs[ORIGINAL].rdx = tracee->luma_args[2];
++			tracee->_regs[ORIGINAL].r10 = tracee->luma_args[3];
++			tracee->luma_rename = false;
++		}
++#endif
+ 
+ #ifdef HAS_POKEDATA_WORKAROUND
+ 		/* This is exit from syscall that was cancelled
+diff --git a/src/tracee/tracee.h b/src/tracee/tracee.h
+index 026c40c..dee2114 100644
+--- a/src/tracee/tracee.h
++++ b/src/tracee/tracee.h
+@@ -257,6 +257,8 @@ typedef struct tracee {
+ 	struct user_regs_struct _regs[NB_REG_VERSION];
+ 	bool _regs_were_changed;
+ 	bool restore_original_regs;
++	bool luma_rename;
++	word_t luma_args[4];
+ 	bool restore_original_regs_after_seccomp_event;
+ 
+ 	/* True when the event loop already fetched the current

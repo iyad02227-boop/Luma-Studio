@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+export XDG_CURRENT_DESKTOP=Luma:X-Luma GDK_BACKEND=x11 NO_AT_BRIDGE=1
+export FONTCONFIG_FILE=/usr/share/luma/fonts.conf GTK_THEME=Adwaita
+export LUMA_SESSION_DIR="$XDG_RUNTIME_DIR"
+cd /usr/share/luma
+cp rc.xml "$LUMA_SESSION_DIR/rc.xml"
+if [[ ${1:-} != session ]];then exec dbus-run-session -- /usr/local/bin/start-luma session;fi
+(cd "$HOME"; exec openbox --config-file "$LUMA_SESSION_DIR/rc.xml") &
+wm=$!
+sleep .5
+kill -0 "$wm"
+python3 -B shell.py &
+ui=$!
+trap 'kill "$wm" "$ui" 2>/dev/null || true' EXIT
+wait -n "$wm" "$ui"

@@ -1,0 +1,20 @@
+border.width: 1
+padding.width: 6
+padding.height: 7
+window.*.border.color: #babac1
+window.*.title.bg: flat solid
+window.*.title.bg.color: #efeff2
+window.*.label.bg: parentrelative
+window.*.label.text.color: #373741
+window.label.text.justify: center
+window.*.button.*.bg: parentrelative
+window.*.button.*.image.color: #adadb0
+window.active.button.close.*.image.color: #ff6058
+window.active.button.iconify.*.image.color: #ffbc30
+window.active.button.max.*.image.color: #29c942
+menu.items.bg: flat solid
+menu.items.bg.color: #ffffff
+menu.items.text.color: #282830
+
+window.client.padding.width: 0
+window.client.padding.height: 0

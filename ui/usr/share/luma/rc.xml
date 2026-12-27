@@ -1,0 +1,74 @@
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+<theme><name>Luma</name><font place="ActiveWindow"><name>Inter</name><size>10</size><weight>Bold</weight></font><font place="InactiveWindow"><name>Inter</name><size>10</size></font><titleLayout>CIML</titleLayout></theme>
+<margins><top>34</top><bottom>0</bottom></margins>
+<desktops><number>4</number><popupTime>350</popupTime></desktops>
+<keyboard>
+<keybind key="W-Left"><action name="Unmaximize"/><action name="MoveResizeTo"><x>0</x><y>0</y><width>50%</width><height>100%</height></action></keybind>
+<keybind key="W-C-Left"><action name="GoToDesktop"><to>left</to><wrap>yes</wrap></action></keybind>
+<keybind key="W-C-S-Left"><action name="SendToDesktop"><to>left</to><wrap>yes</wrap></action></keybind>
+<keybind key="W-Right"><action name="Unmaximize"/><action name="MoveResizeTo"><x>-0</x><y>0</y><width>50%</width><height>100%</height></action></keybind>
+<keybind key="W-C-Right"><action name="GoToDesktop"><to>right</to><wrap>yes</wrap></action></keybind>
+<keybind key="W-C-S-Right"><action name="SendToDesktop"><to>right</to><wrap>yes</wrap></action></keybind>
+<keybind key="W-1"><action name="GoToDesktop"><to>1</to></action></keybind>
+<keybind key="W-2"><action name="GoToDesktop"><to>2</to></action></keybind>
+<keybind key="W-3"><action name="GoToDesktop"><to>3</to></action></keybind>
+<keybind key="W-4"><action name="GoToDesktop"><to>4</to></action></keybind>
+<keybind key="W-Up"><action name="Maximize"/></keybind>
+<keybind key="W-Down"><action name="Unmaximize"/></keybind>
+<keybind key="A-S-Tab"><action name="PreviousWindow"/></keybind>
+<keybind key="C-S-Escape"><action name="Execute"><command>luma-activity</command></action></keybind>
+<keybind key="Print"><action name="Execute"><command>xfce4-screenshooter -f</command></action></keybind>
+<keybind key="W-S-s"><action name="Execute"><command>xfce4-screenshooter -r</command></action></keybind>
+<keybind key="W-n"><action name="Execute"><command>gapplication action io.luma.Shell notifications</command></action></keybind>
+
+<keybind key="W-i"><action name="Execute"><command>gapplication action io.luma.Shell preview</command></action></keybind>
+<keybind key="W-A-d"><action name="Execute"><command>gapplication action io.luma.Shell desktop-options</command></action></keybind>
+<keybind key="C-A-space"><action name="Execute"><command>gapplication action io.luma.Shell search</command></action></keybind>
+<keybind key="W-w"><action name="Execute"><command>gapplication action io.luma.Shell windows</command></action></keybind>
+<keybind key="W-comma"><action name="Execute"><command>gapplication action io.luma.Shell settings</command></action></keybind>
+<keybind key="W-c"><action name="Execute"><command>gapplication action io.luma.Shell control</command></action></keybind>
+<keybind key="W-e"><action name="Execute"><command>thunar</command></action></keybind>
+
+<keybind key="W-l"><action name="Execute"><command>luma-lock</command></action></keybind>
+<keybind key="W-Return"><action name="Execute"><command>luma-terminal</command></action></keybind>
+<keybind key="A-Tab"><action name="NextWindow"/></keybind>
+<keybind key="A-F4"><action name="Close"/></keybind>
+<keybind key="W-d"><action name="ToggleShowDesktop"/></keybind>
+<keybind key="XF86AudioRaiseVolume"><action name="Execute"><command>gapplication action io.luma.Shell volume-up</command></action></keybind>
+<keybind key="W-F3"><action name="Execute"><command>gapplication action io.luma.Shell volume-up</command></action></keybind>
+<keybind key="XF86AudioLowerVolume"><action name="Execute"><command>gapplication action io.luma.Shell volume-down</command></action></keybind>
+<keybind key="W-F2"><action name="Execute"><command>gapplication action io.luma.Shell volume-down</command></action></keybind>
+<keybind key="XF86AudioMute"><action name="Execute"><command>gapplication action io.luma.Shell volume-toggle</command></action></keybind>
+<keybind key="W-F1"><action name="Execute"><command>gapplication action io.luma.Shell volume-toggle</command></action></keybind>
+<keybind key="XF86AudioMicMute"><action name="Execute"><command>gapplication action io.luma.Shell mic-toggle</command></action></keybind>
+<keybind key="W-F4"><action name="Execute"><command>gapplication action io.luma.Shell mic-toggle</command></action></keybind>
+<keybind key="XF86MonBrightnessUp"><action name="Execute"><command>gapplication action io.luma.Shell screen-up</command></action></keybind>
+<keybind key="W-F12"><action name="Execute"><command>gapplication action io.luma.Shell screen-up</command></action></keybind>
+<keybind key="XF86MonBrightnessDown"><action name="Execute"><command>gapplication action io.luma.Shell screen-down</command></action></keybind>
+<keybind key="W-F11"><action name="Execute"><command>gapplication action io.luma.Shell screen-down</command></action></keybind>
+<keybind key="XF86KbdBrightnessUp"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-up</command></action></keybind>
+<keybind key="W-F7"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-up</command></action></keybind>
+<keybind key="XF86KbdBrightnessDown"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-down</command></action></keybind>
+<keybind key="W-F6"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-down</command></action></keybind>
+<keybind key="XF86KbdLightOnOff"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-toggle</command></action></keybind>
+<keybind key="W-F5"><action name="Execute"><command>gapplication action io.luma.Shell keyboard-toggle</command></action></keybind>
+<keybind key="XF86AudioPlay"><action name="Execute"><command>gapplication action io.luma.Shell media-play-pause</command></action></keybind>
+<keybind key="XF86AudioPause"><action name="Execute"><command>gapplication action io.luma.Shell media-play-pause</command></action></keybind>
+<keybind key="XF86AudioNext"><action name="Execute"><command>gapplication action io.luma.Shell media-next</command></action></keybind>
+<keybind key="XF86AudioPrev"><action name="Execute"><command>gapplication action io.luma.Shell media-previous</command></action></keybind>
+<keybind key="XF86AudioStop"><action name="Execute"><command>gapplication action io.luma.Shell media-stop</command></action></keybind>
+<keybind key="W-a"><action name="Execute"><command>gapplication action io.luma.Shell wifi</command></action></keybind>
+<keybind key="XF86ScreenSaver"><action name="Execute"><command>luma-lock</command></action></keybind>
+<keybind key="C-A-t"><action name="Execute"><command>luma-terminal</command></action></keybind>
+</keyboard>
+<placement><policy>Smart</policy><center>yes</center></placement>
+<applications><application role="luma-panel"><focus>yes</focus><decor>no</decor><layer>above</layer></application></applications>
+<mouse><screenEdgeWarpTime>0</screenEdgeWarpTime>
+<context name="Titlebar"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind><mousebind button="Left" action="Drag"><action name="Move"/></mousebind><mousebind button="Left" action="DoubleClick"><action name="ToggleMaximize"/></mousebind></context>
+<context name="Frame"><mousebind button="A-Right" action="Drag"><action name="Resize"/></mousebind></context>
+<context name="Left Right Top Bottom TLCorner TRCorner BLCorner BRCorner"><mousebind button="Left" action="Drag"><action name="Resize"/></mousebind></context>
+<context name="Client"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind></context>
+<context name='Close'><mousebind button='Left' action='Click'><action name='Close'/></mousebind></context>
+<context name='Iconify'><mousebind button='Left' action='Click'><action name='Iconify'/></mousebind></context>
+<context name='Maximize'><mousebind button='Left' action='Click'><action name='ToggleMaximize'/></mousebind></context>
+</mouse></openbox_config>

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Luma Notes
+Icon=/usr/share/luma/icons/5.svg
+Exec=luma-notes
+Type=Application
+Categories=Utility;TextEditor;
+OnlyShowIn=X-Luma;
+StartupWMClass=Luma Notes
