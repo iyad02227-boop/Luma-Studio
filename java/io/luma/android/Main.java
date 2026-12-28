@@ -177,6 +177,7 @@ public class Main extends Panel {
                     s.ready=true;s.save(this);ok=true;return;
                 }
                 update(g,desktop?"Starting X11":"Opening terminal",0,0);
+                if(desktop)g.gpuStart();
                 ProcessBuilder pb=g.prepare(!desktop,mode==3,key);g.check();
                 if(new File(g.root,"etc/luma/ssh").exists())line("SSH: ssh "+s.user+"@"+address()+" -p 8022");
                 if(!desktop){
@@ -225,7 +226,7 @@ public class Main extends Panel {
                 try{if(g.child!=null&&g.child.waitFor(2,TimeUnit.SECONDS))line("Session exit "+g.child.exitValue());Thread.sleep(300);}catch(InterruptedException ignored){}}}
             finally{
                 running=null;Thread.interrupted();if(conn!=null)conn.close();client=null;
-                boolean normal=ok||g.stopped,completed=ok;line("Session ended: ok="+ok+" stoppedByUser="+g.stopped);g.stop();
+                Guest.gpuStop();boolean normal=ok||g.stopped,completed=ok;line("Session ended: ok="+ok+" stoppedByUser="+g.stopped);g.stop();
                 try{if(g.child!=null&&!g.child.waitFor(3,TimeUnit.SECONDS))g.child.destroyForcibly();}catch(Exception ignored){}
                 runOnUiThread(()->{
                     if(guest!=g||isDestroyed())return;

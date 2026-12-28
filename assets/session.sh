@@ -46,10 +46,11 @@ if [[ $audio != 0 ]];then
         parec --raw --device=luma.monitor --format=s16le --rate=44100 --channels=2 --latency-msec=90 >&3 &
     fi
 fi
+glx=-extension; [[ -f /etc/luma/gpu && -S /tmp/.virgl ]] && glx=+extension
 serverbin=$(command -v Xtigervnc || command -v Xvnc)
 "$serverbin" "$DISPLAY" -geometry "$geometry" -depth 24 -dpi 104 -desktop Luma \
  -AlwaysShared -rfbport -1 -rfbunixpath /tmp/rfb -SecurityTypes None -auth "$XAUTHORITY" \
- -nolisten tcp -nolisten local -extension MIT-SHM -extension GLX -noreset &
+ -nolisten tcp -nolisten local -extension MIT-SHM "$glx" GLX -noreset &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT
 for i in {1..200}; do
@@ -61,13 +62,23 @@ test -S /tmp/rfb
 start_desktop(){
     if [[ $gui == 1 ]];then /usr/local/bin/start-luma
     elif [[ $gui == 2 ]];then dbus-run-session -- startxfce4
-    elif [[ $gui == 5 ]];then KWIN_COMPOSE=N QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1 XDG_CURRENT_DESKTOP=KDE dbus-run-session -- startplasma-x11
+    elif [[ $gui == 5 ]];then KWIN_COMPOSE=N QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=$([[ -n ${GALLIUM_DRIVER:-} ]] && echo 0 || echo 1) XDG_CURRENT_DESKTOP=KDE dbus-run-session -- startplasma-x11
     else dbus-run-session -- startlxde
     fi
 }
 if [[ -s /etc/luma/open ]];then
     app=$(cat /etc/luma/open); rm -f /etc/luma/open
     (sleep 6; $app) &
+fi
+if [[ $glx == +extension ]];then
+    export GALLIUM_DRIVER=virpipe VTEST_SOCKET_NAME=/tmp/.virgl
+    info=$(timeout 20 glxinfo -B 2>&1 || true)
+    if grep -qi 'renderer string.*virgl' <<<"$info";then
+        grep -i 'renderer string' <<<"$info"; echo 'Luma: GPU acceleration is on'
+    else
+        unset GALLIUM_DRIVER VTEST_SOCKET_NAME
+        echo 'Luma: GPU test failed, using the CPU instead:'; tail -5 <<<"$info"
+    fi
 fi
 rc=0
 for try in 1 2 3; do

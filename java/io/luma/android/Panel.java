@@ -239,6 +239,11 @@ abstract class Panel extends Activity {
                 new android.app.AlertDialog.Builder(this).setTitle("Turn on SSH").setMessage("Anyone on the same network who knows your Linux password can sign in while a session is running. Use a strong password.")
                     .setPositiveButton("Turn on",(d,w)->{ssh.getParentFile().mkdirs();try{ssh.createNewFile();run(s,0,"",null,null);}catch(java.io.IOException ignored){}}).setNegativeButton("Cancel",null).show();
             });
+            java.io.File gpu=new java.io.File(new Guest(this,s).root,"etc/luma/gpu");
+            if(Spec.ABI.equals("arm64-v8a")||Spec.ABI.equals("x86_64"))tile("i-cpu","GPU acceleration",gpu.exists()?"On (VirGL, experimental)  •  "+android.os.Build.MODEL:"Off  •  tap to turn on",gpu.exists(),()->{
+                if(gpu.exists()){gpu.delete();settings(s);return;}
+                gpu.getParentFile().mkdirs();try{gpu.createNewFile();run(s,0,"",null,null);}catch(java.io.IOException ignored){}
+            });
             tile("i-hard-drive","Repair container","Fix broken packages and interrupted setup",false,()->run(s,0,"",null,null));
             tile("i-terminal","Maintenance shell","Administrator inside Debian, Ubuntu or Arch",false,()->run(s,3,"",null,null));
         }

@@ -1,0 +1,1 @@
+virglrenderer (MIT), unmodified binaries from the Termux package virglrenderer-bin. Source: https://gitlab.freedesktop.org/virgl/virglrenderer

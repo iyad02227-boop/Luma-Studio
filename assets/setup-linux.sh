@@ -50,7 +50,7 @@ else
     mkdir -p /etc/dpkg/dpkg.cfg.d; echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/luma
     echo 'APT::Sandbox::User "root"; Acquire::Retries "3";' >/etc/apt/apt.conf.d/90luma
     add(){ apt-get -y --no-install-recommends install "$@"; }
-    if (( gui || mask )) || [[ -f /etc/luma/ssh ]];then
+    if (( gui || mask )) || [[ -f /etc/luma/ssh || -f /etc/luma/gpu ]];then
         { grep -lF '$(dpkg' /etc/apt/sources.list.d/luma-*.list 2>/dev/null || :; } | xargs -r rm -f
         dpkg --configure -a
         apt-get -y -f install || echo 'Luma: some broken packages could not be repaired'
@@ -88,6 +88,10 @@ fi
 if [[ -f /etc/luma/ssh ]];then
     echo 'Installing the SSH server'
     if [[ $os == 2 ]];then add openssh;else add openssh-server;fi
+fi
+if [[ -f /etc/luma/gpu ]];then
+    echo 'Installing GPU support'
+    if [[ $os == 2 ]];then add mesa mesa-utils;else add libgl1-mesa-dri libglx-mesa0 mesa-utils;fi
 fi
 if (( mask ));then
     echo 'Installing your apps'

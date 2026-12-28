@@ -72,6 +72,22 @@ final class Guest {
         if(rc!=0)throw new IOException("Setup exited "+rc+". Check the log and retry.");
         clean(tmp);tmp.mkdir();
     }
+    static Process gpu;
+    File gpuSocket(){return new File(ctx.getCacheDir(),"virgl.sock");}
+    static synchronized void gpuStop(){if(gpu!=null){gpu.destroy();gpu=null;}}
+    void gpuStart(){
+        gpuStop();gpuSocket().delete();
+        if(!new File(root,"etc/luma/gpu").exists())return;
+        String lib=ctx.getApplicationInfo().nativeLibraryDir;
+        if(!new File(lib,"libvirgl_server.so").canExecute())return;
+        try{
+            ProcessBuilder p=new ProcessBuilder(lib+"/libvirgl_server.so","--socket-path",gpuSocket().getPath());
+            p.environment().put("LD_LIBRARY_PATH",lib);p.environment().put("TMPDIR",ctx.getCacheDir().getPath());
+            p.redirectErrorStream(true);p.redirectOutput(new File(ctx.getCacheDir(),"virgl.log"));
+            synchronized(Guest.class){gpu=p.start();}
+            for(int i=0;i<30&&!gpuSocket().exists();i++)Thread.sleep(100);
+        }catch(Exception e){gpuStop();}
+    }
     ProcessBuilder builder(boolean admin,boolean usb,String... script)throws IOException{
         String lib=ctx.getApplicationInfo().nativeLibraryDir;
         if(!new File(lib,"libproot.so").canExecute())throw new IOException("Missing PRoot binary for this CPU");
@@ -80,6 +96,7 @@ final class Guest {
           "-r",root.toString(),"-b","/dev","-b","/proc","-b","/sys","-b",tmp+"/shm:/dev/shm","-b",tmp+"/hosts:/etc/hosts!","-b",tmp+"/resolv:/etc/resolv.conf!"));
         if(usb)Collections.addAll(cmd,"-b",tmp+"/keys:/root/.ssh");
         if(ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)==android.content.pm.PackageManager.PERMISSION_GRANTED){new File(root,"phone").mkdirs();Collections.addAll(cmd,"-b",android.os.Environment.getExternalStorageDirectory()+":/phone");}
+        if(!admin&&gpuSocket().exists())Collections.addAll(cmd,"-b",gpuSocket()+":/tmp/.virgl");
         Collections.addAll(cmd,"-w",home,"/usr/bin/env","-i","PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin","HOME="+home,"USER="+user,"LOGNAME="+user,"TERM=xterm-256color","/bin/bash");
         Collections.addAll(cmd,script);
         ProcessBuilder pb=new ProcessBuilder(cmd).directory(base);
