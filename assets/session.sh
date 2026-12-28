@@ -17,6 +17,13 @@ fi
 exec 3>&1
 exec 1>&2
 dbus-uuidgen --ensure=/etc/machine-id || echo "Luma: machine-id unavailable"
+# clear what an interrupted session left behind, or the new X server refuses to start
+for p in /proc/[0-9]*; do
+    c=$(tr '\0' ' ' 2>/dev/null <"$p/cmdline") || continue
+    case $c in *Xtigervnc\ :41\ *|*Xvnc\ :41\ *|*unix\ socket=/tmp/luma-pulse*) echo "Luma: stopping leftover process ${p#/proc/}"; kill "${p#/proc/}" 2>/dev/null || true;; esac
+done
+sleep 0.5
+rm -f /tmp/.X41-lock /tmp/.X11-unix/X41 /tmp/rfb /tmp/luma-pulse
 export PULSE_SERVER=unix:/tmp/luma-pulse
 if [[ $audio != 0 ]];then
     # system-bus warnings from PulseAudio are harmless here; keep them out of the app log
@@ -28,13 +35,6 @@ if [[ $audio != 0 ]];then
         parec --raw --device=luma.monitor --format=s16le --rate=44100 --channels=2 --latency-msec=55 >&3 &
     fi
 fi
-# clear what an interrupted session left behind, or the new X server refuses to start
-for p in /proc/[0-9]*; do
-    c=$(tr '\0' ' ' 2>/dev/null <"$p/cmdline") || continue
-    case $c in *Xtigervnc\ :41\ *|*Xvnc\ :41\ *|*unix\ socket=/tmp/luma-pulse*) echo "Luma: stopping leftover process ${p#/proc/}"; kill "${p#/proc/}" 2>/dev/null || true;; esac
-done
-sleep 0.5
-rm -f /tmp/.X41-lock /tmp/.X11-unix/X41 /tmp/rfb /tmp/luma-pulse
 serverbin=$(command -v Xtigervnc || command -v Xvnc)
 "$serverbin" "$DISPLAY" -geometry "$geometry" -depth 24 -dpi 104 -desktop Luma \
  -AlwaysShared -rfbport -1 -rfbunixpath /tmp/rfb -SecurityTypes None -auth "$XAUTHORITY" \

@@ -14,4 +14,4 @@ $bt/d8 --min-api 28 --lib $api --output $o $(find $o/classes -name '*.class') li
 (cd $o; zip -q -0 base.apk classes*.dex lib/*/*.so)
 $bt/zipalign -P 16 -f 4 $o/base.apk $o/aligned.apk
 K=$HOME/.luma-keys
-$bt/apksigner sign --ks $K/old-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --next-signer --ks $K/release.p12 --ks-key-alias luma --ks-pass file:$K/pass --lineage $K/lineage --rotation-min-sdk-version 28 --out dist/Luma-Studio-3.1.0.apk $o/aligned.apk
+$bt/apksigner sign --ks $K/old-debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --next-signer --ks $K/release.p12 --ks-key-alias luma --ks-pass file:$K/pass --lineage $K/lineage --rotation-min-sdk-version 28 --out dist/Luma-Studio-3.1.1.apk $o/aligned.apk

@@ -49,7 +49,7 @@ else
     echo 'APT::Sandbox::User "root"; Acquire::Retries "3";' >/etc/apt/apt.conf.d/90luma
     add(){ apt-get -y --no-install-recommends install "$@"; }
     if (( gui || mask ));then
-        grep -lF '$(dpkg' /etc/apt/sources.list.d/luma-*.list 2>/dev/null | xargs -r rm -f
+        { grep -lF '$(dpkg' /etc/apt/sources.list.d/luma-*.list 2>/dev/null || :; } | xargs -r rm -f
         dpkg --configure -a
         apt-get -y -f install || echo 'Luma: some broken packages could not be repaired'
         echo 'Checking signed package indexes'
