@@ -159,12 +159,13 @@ final class Guest {
     void checkCancel(){if(stopped)throw new java.util.concurrent.CancellationException();}
     void sound(Log log){
         Thread audio=new Thread(()->{
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_AUDIO);
             AudioTrack track=null;byte[] buf=new byte[8192];
             try(InputStream in=child.getInputStream()){
                 int n;while(!stopped&&(n=in.read(buf))>0){
                     if(track==null){
                         int min=AudioTrack.getMinBufferSize(44100,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT);
-                        track=new AudioTrack(AudioManager.STREAM_MUSIC,44100,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT,Math.max(16384,min*2),AudioTrack.MODE_STREAM);
+                        track=new AudioTrack(AudioManager.STREAM_MUSIC,44100,AudioFormat.CHANNEL_OUT_STEREO,AudioFormat.ENCODING_PCM_16BIT,Math.max(32768,min*3),AudioTrack.MODE_STREAM);
                         track.play();log.show("PulseAudio connected");
                     }
                     for(int off=0;off<n;){int used=track.write(buf,off,n-off);if(used<=0)break;off+=used;}

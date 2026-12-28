@@ -178,6 +178,7 @@ public class Main extends Panel {
                 }
                 update(g,desktop?"Starting X11":"Opening terminal",0,0);
                 ProcessBuilder pb=g.prepare(!desktop,mode==3,key);g.check();
+                if(new File(g.root,"etc/luma/ssh").exists())line("SSH: ssh "+s.user+"@"+address()+" -p 8022");
                 if(!desktop){
                     CountDownLatch finished=new CountDownLatch(1);
                     runOnUiThread(()->{

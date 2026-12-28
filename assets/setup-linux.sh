@@ -46,9 +46,11 @@ if [[ $os == 2 ]]; then
 else
     printf '#!/bin/sh\nexit 101\n' >/usr/sbin/policy-rc.d
     chmod 755 /usr/sbin/policy-rc.d
+    # fewer fsync calls: unpacking thousands of files is much faster
+    mkdir -p /etc/dpkg/dpkg.cfg.d; echo force-unsafe-io >/etc/dpkg/dpkg.cfg.d/luma
     echo 'APT::Sandbox::User "root"; Acquire::Retries "3";' >/etc/apt/apt.conf.d/90luma
     add(){ apt-get -y --no-install-recommends install "$@"; }
-    if (( gui || mask ));then
+    if (( gui || mask )) || [[ -f /etc/luma/ssh ]];then
         { grep -lF '$(dpkg' /etc/apt/sources.list.d/luma-*.list 2>/dev/null || :; } | xargs -r rm -f
         dpkg --configure -a
         apt-get -y -f install || echo 'Luma: some broken packages could not be repaired'
@@ -82,6 +84,10 @@ if (( gui )); then
     if [[ $audio == 1 ]];then
         if [[ $os == 2 ]];then add pulseaudio;else add pulseaudio pulseaudio-utils;fi
     fi
+fi
+if [[ -f /etc/luma/ssh ]];then
+    echo 'Installing the SSH server'
+    if [[ $os == 2 ]];then add openssh;else add openssh-server;fi
 fi
 if (( mask ));then
     echo 'Installing your apps'

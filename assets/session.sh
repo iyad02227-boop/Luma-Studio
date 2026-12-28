@@ -9,6 +9,17 @@ export GDK_BACKEND=x11 GSETTINGS_BACKEND=memory GTK_USE_PORTAL=0
 mkdir -p /tmp/.X11-unix /tmp/runtime
 chmod 700 /tmp/runtime
 if (( mem ));then ulimit -Sv "$((mem*1024))" || echo 'Limit unavailable' >&2;fi
+if [[ -f /etc/luma/ssh ]];then
+    if [[ -x /usr/sbin/sshd || -x /usr/bin/sshd ]];then
+        sshd=$(command -v sshd || echo /usr/sbin/sshd); keys="$HOME/.luma-ssh"; mkdir -p "$keys"
+        [[ -f $keys/host_ed25519 ]] || ssh-keygen -q -t ed25519 -N '' -f "$keys/host_ed25519"
+        "$sshd" -f /dev/null -p 8022 -h "$keys/host_ed25519" -o PidFile=none -o UsePAM=no -o PermitRootLogin=no \
+            -o PasswordAuthentication=yes -o StrictModes=no -o 'Subsystem sftp internal-sftp' -E "$keys/sshd.log" \
+            || echo "Luma: SSH server did not start, see $keys/sshd.log" >&2
+    else
+        echo 'Luma: SSH is on but not installed. Press Repair container.' >&2
+    fi
+fi
 if [[ $mode == bash ]];then
     unset DISPLAY
     export PS1='\[\033[38;5;79m\]\u\[\033[0m\]  \w \$ '
@@ -32,7 +43,7 @@ if [[ $audio != 0 ]];then
         -L 'module-null-sink sink_name=luma rate=44100 channels=2' &
     for i in {1..40};do [[ -S /tmp/luma-pulse ]] && break;sleep .1;done
     if [[ $audio == 1 ]];then
-        parec --raw --device=luma.monitor --format=s16le --rate=44100 --channels=2 --latency-msec=55 >&3 &
+        parec --raw --device=luma.monitor --format=s16le --rate=44100 --channels=2 --latency-msec=90 >&3 &
     fi
 fi
 serverbin=$(command -v Xtigervnc || command -v Xvnc)

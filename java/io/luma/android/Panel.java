@@ -233,6 +233,12 @@ abstract class Panel extends Activity {
         });
         if(s.ready){
             tile("i-monitor",Spec.desktop[s.gui],"Change desktop or sound",false,()->wizard(5));
+            java.io.File ssh=new java.io.File(new Guest(this,s).root,"etc/luma/ssh");
+            tile("i-terminal","SSH server",ssh.exists()?"On  •  ssh "+s.user+"@"+address()+" -p 8022":"Off  •  tap to turn on",ssh.exists(),()->{
+                if(ssh.exists()){ssh.delete();settings(s);return;}
+                new android.app.AlertDialog.Builder(this).setTitle("Turn on SSH").setMessage("Anyone on the same network who knows your Linux password can sign in while a session is running. Use a strong password.")
+                    .setPositiveButton("Turn on",(d,w)->{ssh.getParentFile().mkdirs();try{ssh.createNewFile();run(s,0,"",null,null);}catch(java.io.IOException ignored){}}).setNegativeButton("Cancel",null).show();
+            });
             tile("i-hard-drive","Repair container","Fix broken packages and interrupted setup",false,()->run(s,0,"",null,null));
             tile("i-terminal","Maintenance shell","Administrator inside Debian, Ubuntu or Arch",false,()->run(s,3,"",null,null));
         }
@@ -402,5 +408,13 @@ abstract class Panel extends Activity {
             .setPositiveButton("Allow",(d,w)->{try{startActivity(new android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}})
             .setNegativeButton("Later",null).show();
         p.edit().putBoolean("asked",true).apply();
+    }
+    static String address(){
+        try{
+            for(java.net.NetworkInterface n:java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces()))
+                for(java.net.InetAddress a:java.util.Collections.list(n.getInetAddresses()))
+                    if(a instanceof java.net.Inet4Address&&a.isSiteLocalAddress())return a.getHostAddress();
+        }catch(java.net.SocketException ignored){}
+        return "PHONE-IP";
     }
 }
