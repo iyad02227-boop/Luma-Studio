@@ -22,6 +22,7 @@ abstract class Panel extends Activity {
     Spec edit; int step=-1; String password=""; android.net.Uri imported;
     abstract void run(Spec s,int mode,String pass,android.net.Uri picked,String key);
     abstract void details();
+    abstract void report();
     abstract void exportTo(Spec s,android.net.Uri target);
     abstract void importFrom(android.net.Uri source);
     String exportId;
@@ -130,6 +131,8 @@ abstract class Panel extends Activity {
         tile("i-folder","Import container","Restore a .tar.gz backup",false,()->startActivityForResult(
             new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),43));
         tile("i-terminal","Session log","Diagnostics and touch controls",false,this::details);
+        tile("i-package","Report a problem","Open a GitHub issue with the log attached",false,this::report);
+        tile("i-folder","Phone files","Show phone storage inside Linux at /phone",false,()->requestPermissions(new String[]{android.Manifest.permission.READ_EXTERNAL_STORAGE,android.Manifest.permission.WRITE_EXTERNAL_STORAGE},7));
         tile("i-folder","Check for updates","Get the newest version from GitHub",false,()->Updater.check(this,true));
         nav(0);
     }
@@ -203,9 +206,10 @@ abstract class Panel extends Activity {
     }
     void desktops(Spec s,int n){
         title("Desktop");small("Start with a shell and add a desktop at any time.");
-        String[] icons={"i-terminal","luma","i-monitor","i-grid-2x2","i-layers"};
-        String[] desc={"Minimal • no display server","Recommended   ·   Designed for Luma","Xfce desktop and Thunar","Lightweight • Openbox","Unavailable • requires a systemd session"};
-        for(int i=0;i<=4;i++){
+        String[] icons={"i-terminal","luma","i-monitor","i-grid-2x2","i-layers","i-monitor"};
+        String[] desc={"Minimal • no display server","Recommended   ·   Designed for Luma","Xfce desktop and Thunar","Lightweight • Openbox","Unavailable • requires a systemd session","Full desktop • heavy, needs 6 GB RAM or more"};
+        for(int i=0;i<=5;i++){
+            if(i==5&&s.os==2)continue;
             int k=i;LinearLayout l=tile(icons[i],Spec.desktop[i],desc[i],s.gui==i,i!=4?()->{s.gui=k;if(k==0)s.mask&=48;wizard(n);}:null);
             if(i==4)l.setAlpha(.45f);
         }
@@ -229,6 +233,7 @@ abstract class Panel extends Activity {
         });
         if(s.ready){
             tile("i-monitor",Spec.desktop[s.gui],"Change desktop or sound",false,()->wizard(5));
+            tile("i-hard-drive","Repair container","Fix broken packages and interrupted setup",false,()->run(s,0,"",null,null));
             tile("i-terminal","Maintenance shell","Administrator inside Debian, Ubuntu or Arch",false,()->run(s,3,"",null,null));
         }
         String[] profiles={"Economy • 576p","Balanced • 680p","Detail • 840p"};

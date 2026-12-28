@@ -50,6 +50,7 @@ test -S /tmp/rfb
 start_desktop(){
     if [[ $gui == 1 ]];then /usr/local/bin/start-luma
     elif [[ $gui == 2 ]];then dbus-run-session -- startxfce4
+    elif [[ $gui == 5 ]];then KWIN_COMPOSE=N QT_QUICK_BACKEND=software LIBGL_ALWAYS_SOFTWARE=1 XDG_CURRENT_DESKTOP=KDE dbus-run-session -- startplasma-x11
     else dbus-run-session -- startlxde
     fi
 }

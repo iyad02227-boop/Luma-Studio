@@ -8,7 +8,7 @@ final class Spec {
     static final String[] distro={"Debian","Ubuntu","Arch Linux ARM","Debian · Luma v1"};
     static final String[] release={"12 Bookworm","24.04 LTS","Rolling • experimental","12 • existing image"};
     static final String[] logos={"debian","ubuntu","arch","debian"};
-    static final String[] desktop={"Terminal only","Luma","Xfce 4","LXDE","GNOME"};
+    static final String[] desktop={"Terminal only","Luma","Xfce 4","LXDE","GNOME","KDE Plasma"};
     static final String[] icons={"code","chrome","vlc","gimp","git","python","writer","firefox"};
     static final String[] apps={"Visual Studio Code","Google Chrome","VLC","GIMP","Git","Python 3","LibreOffice Writer","Firefox ESR"};
     static final int[] mb={165,166,103,121,21,15,139,115};
@@ -36,7 +36,7 @@ final class Spec {
         os=o.getInt("os");gui=o.getInt("gui");mask=o.getInt("mask");
         sound=o.getBoolean("sound");remote=false;ready=o.optBoolean("ready");
         res=o.optInt("res",1);ram=o.optInt("ram");storage=o.optInt("storage",6);
-        if(!id.matches("[a-f0-9-]{36}")||!validUser(user)||os<0||os>=4||gui<0||gui>3)throw new JSONException("Invalid profile");
+        if(!id.matches("[a-f0-9-]{36}")||!validUser(user)||os<0||os>=4||gui<0||gui>5||gui==4||gui==5&&os==2)throw new JSONException("Invalid profile");
     }
     static boolean validUser(String u){return u.matches("[a-z][a-z0-9_-]{0,23}")&&!Arrays.asList("root","daemon","bin","nobody","www-data","system","alarm","ubuntu","messagebus").contains(u);}
     void save(Context c){
@@ -57,7 +57,7 @@ final class Spec {
     boolean allowed(int i){return !(os==2&&i<2||os==1&&i==7);}
     long estimate(boolean installed){
         long b=(installed?expanded:bytes)[os]>>20;
-        if(gui!=0&&!(os==3&&gui==1))b+=(installed?new int[]{0,920,1140,875}:new int[]{0,300,358,285})[gui];
+        if(gui!=0&&!(os==3&&gui==1))b+=(installed?new int[]{0,920,1140,875,0,2300}:new int[]{0,300,358,285,0,650})[gui];
         if(gui!=0&&sound)b+=installed?96:31;
         if(os==2)b+=installed?350:100;
         for(int i=0;i<apps.length;i++)if(has(i))b+=(installed?disk:mb)[i];

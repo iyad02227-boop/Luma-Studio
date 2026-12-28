@@ -49,7 +49,9 @@ else
     echo 'APT::Sandbox::User "root"; Acquire::Retries "3";' >/etc/apt/apt.conf.d/90luma
     add(){ apt-get -y --no-install-recommends install "$@"; }
     if (( gui || mask ));then
+        grep -lF '$(dpkg' /etc/apt/sources.list.d/luma-*.list 2>/dev/null | xargs -r rm -f
         dpkg --configure -a
+        apt-get -y -f install || echo 'Luma: some broken packages could not be repaired'
         echo 'Checking signed package indexes'
         apt-get update --error-on=any
         add ca-certificates
@@ -72,6 +74,8 @@ if (( gui )); then
         tar -xJf /tmp/luma.tar.xz -C / --no-same-owner
     elif [[ $gui == 2 ]];then
         add xfce4 xfce4-terminal
+    elif [[ $gui == 5 ]];then
+        add kde-plasma-desktop konsole dolphin
     else
         if [[ $os == 2 ]];then add lxde-common lxsession lxpanel pcmanfm openbox lxterminal;else add lxde-core lxterminal;fi
     fi
@@ -81,22 +85,24 @@ if (( gui )); then
 fi
 if (( mask ));then
     echo 'Installing your apps'
+    failed=()
     if [[ $os != 2 ]] && ((mask & 3));then
         mkdir -p /etc/apt/keyrings; add curl
         if has 0;then
-            curl -fLsS --retry 2 https://packages.microsoft.com/keys/microsoft.asc -o /etc/apt/keyrings/luma-ms.asc
-            echo 'deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/luma-ms.asc] https://packages.microsoft.com/repos/code stable main' >/etc/apt/sources.list.d/luma-code.list
-            apt-get update --error-on=any
-            add code
+            if curl -fLsS --retry 5 --retry-all-errors https://packages.microsoft.com/keys/microsoft.asc -o /etc/apt/keyrings/luma-ms.asc &&
+               echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/luma-ms.asc] https://packages.microsoft.com/repos/code stable main" >/etc/apt/sources.list.d/luma-code.list &&
+               apt-get update --error-on=any && add code; then :; else
+                failed+=("VS Code"); rm -f /etc/apt/sources.list.d/luma-code.list
+            fi
         fi
         if has 1 && [[ $(dpkg --print-architecture) == *64 ]];then
-            curl -fLsS --retry 2 https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb -o /tmp/chrome.deb
-            add /tmp/chrome.deb
+            if ! { curl -fLsS --retry 5 --retry-all-errors https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb -o /tmp/chrome.deb && add /tmp/chrome.deb; };then failed+=("Google Chrome");fi
         fi
     fi
     if [[ $os == 2 ]];then packages=(code chromium vlc gimp git python libreoffice-fresh firefox)
     else packages=(code google-chrome-stable vlc gimp git python3 libreoffice-writer firefox-esr);fi
-    for i in {2..7};do if has "$i";then add "${packages[$i]}";fi; done
+    for i in {2..7};do if has "$i";then add "${packages[$i]}" || failed+=("${packages[$i]}");fi; done
+    if (( ${#failed[@]} ));then echo "Luma: these apps failed and can be retried from the App Store: ${failed[*]}"; dpkg --configure -a || :; fi
 fi
 if [[ $os == 2 ]];then pacman -Scc --noconfirm || :;else apt-get clean;fi
 echo 'Environment ready'

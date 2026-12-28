@@ -79,6 +79,7 @@ final class Guest {
         List<String> cmd=new ArrayList<>(Arrays.asList(lib+"/libproot.so","--kill-on-exit","--sysvipc","--link2symlink","-i",admin?"0:0":"1101:1101",
           "-r",root.toString(),"-b","/dev","-b","/proc","-b","/sys","-b",tmp+"/shm:/dev/shm","-b",tmp+"/hosts:/etc/hosts!","-b",tmp+"/resolv:/etc/resolv.conf!"));
         if(usb)Collections.addAll(cmd,"-b",tmp+"/keys:/root/.ssh");
+        if(ctx.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)==android.content.pm.PackageManager.PERMISSION_GRANTED){new File(root,"phone").mkdirs();Collections.addAll(cmd,"-b",android.os.Environment.getExternalStorageDirectory()+":/phone");}
         Collections.addAll(cmd,"-w",home,"/usr/bin/env","-i","PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin","HOME="+home,"USER="+user,"LOGNAME="+user,"TERM=xterm-256color","/bin/bash");
         Collections.addAll(cmd,script);
         ProcessBuilder pb=new ProcessBuilder(cmd).directory(base);

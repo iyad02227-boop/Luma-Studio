@@ -19,6 +19,8 @@
 - Built-in App Store with 99 apps and search
 - Export and import containers
 - In-app updates from GitHub Releases
+- KDE Plasma (heavy, 6 GB RAM or more), phone files at /phone, container repair, one-tap problem reports
+- Tap = left click, two-finger tap = right click
 - One APK with native libraries for arm64-v8a, armeabi-v7a, x86_64 and x86
 
 ## Install

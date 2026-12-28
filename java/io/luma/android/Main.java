@@ -47,8 +47,17 @@ public class Main extends Panel {
         Thread.UncaughtExceptionHandler before=Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t,e)->{line("CRASH "+android.util.Log.getStackTraceString(e));if(before!=null)before.uncaughtException(t,e);});
     }
+    void report(){
+        String data;synchronized(this){data=log.toString();}
+        getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Luma",data));
+        String found="?";try{found=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(Exception ignored){}final String version=found;
+        String body="**Describe the problem / اشرح المشكلة:**\n\n\n**Device:** "+Build.MANUFACTURER+" "+Build.MODEL+"\n**Android API:** "+Build.VERSION.SDK_INT+"\n**CPU:** "+Build.SUPPORTED_ABIS[0]+"\n**Luma:** "+version+"\n\n```\n"+data.substring(Math.max(0,data.length()-2500))+"\n```\n";
+        new android.app.AlertDialog.Builder(this).setTitle("Report a problem").setMessage("A public GitHub issue opens with the end of your log. Remove anything private before you submit. The full log is copied to the clipboard.")
+            .setPositiveButton("Open GitHub",(d,i)->{try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://github.com/iyad02227-boop/Luma-Studio/issues/new?labels=bug&title="+android.net.Uri.encode("Problem on "+Build.MODEL+" ("+version+")")+"&body="+android.net.Uri.encode(body))));}catch(Exception e){line(e.toString());}})
+            .setNegativeButton("Cancel",null).show();
+    }
     synchronized void details(){
-        String data="Slide to move • Tap to click • Double tap for menu • Hold and drag • Scroll with two fingers. Hold the keyboard icon for shortcuts. Pinch to resize terminal text.\n\n"+log;
+        String data="Slide to move • Tap to click • Two-finger tap for right click • Hold and drag • Scroll with two fingers. Hold the keyboard icon for shortcuts. Pinch to resize terminal text.\n\n"+log;
         new AlertDialog.Builder(this).setTitle("Session log").setMessage(data).setNegativeButton("Close",null)
             .setPositiveButton("Copy",(d,i)->getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("Luma",data))).show();
     }
@@ -163,7 +172,7 @@ public class Main extends Panel {
                 if(setup){
                     update(g,"Checking storage",0,0);
                     g.install(picked,pass,(n,t)->update(g,n==t?"Verifying":picked==null?"Downloading":"Importing",n,n==t?0:t),
-                        (n,t)->update(g,"Extracting",n,t),msg->{line(msg);update(g,msg.startsWith("Connecting")||msg.startsWith("Retrying")||msg.startsWith("Download failed")?
+                        (n,t)->update(g,"Extracting",n,t),msg->{line(msg);update(g,msg.startsWith("Get:")?"Downloading packages…":msg.startsWith("Unpacking")?"Unpacking packages…":msg.startsWith("Setting up ")?"Configuring packages…":msg.startsWith("Connecting")||msg.startsWith("Retrying")||msg.startsWith("Download failed")?
                             (msg.startsWith("Download failed")?"Download failed, retrying…":msg):"Setting up Linux",0,0);});
                     s.ready=true;s.save(this);ok=true;return;
                 }

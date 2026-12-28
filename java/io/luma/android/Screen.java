@@ -12,7 +12,7 @@ final class Screen extends View implements Rfb.Sink {
     final RectF bounds=new RectF();
     final Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
     final Rfb r;
-    boolean moved,multi,drag;
+    boolean moved,multi,drag,scrolled;
     float sx,sy,wheel,fx=Rfb.W/2f,fy=Rfb.H/2f;
     int px=Rfb.W/2,py=Rfb.H/2;
     boolean pending;
@@ -36,7 +36,7 @@ final class Screen extends View implements Rfb.Sink {
         int action=e.getActionMasked();
         float x=e.getX(),y=e.getY();
         if(action==MotionEvent.ACTION_DOWN){
-            requestFocus();moved=multi=drag=false;sx=x;sy=y;
+            requestFocus();moved=multi=drag=scrolled=false;sx=x;sy=y;
             if(pending&&Math.hypot(x-tapX,y-tapY)>dp(48))single();
             postDelayed(hold,410);
         }else if(action==MotionEvent.ACTION_POINTER_DOWN){
@@ -47,7 +47,7 @@ final class Screen extends View implements Rfb.Sink {
                 if(e.getPointerCount()>=2){
                     float mid=(y+e.getY(1))/2,step=dp(16);
                     for(int i=0;i<6&&Math.abs(mid-wheel)>=step;i++){
-                        press(mid>wheel?8:16);wheel+=mid>wheel?step:-step;
+                        scrolled=true;press(mid>wheel?8:16);wheel+=mid>wheel?step:-step;
                     }
                 }
             }else if(moved||drag||Math.hypot(x-sx,y-sy)>dp(4)){
@@ -56,9 +56,9 @@ final class Screen extends View implements Rfb.Sink {
         }else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
             removeCallbacks(hold);
             if(drag)r.pointer(px,py,0);
-            else if(action==MotionEvent.ACTION_UP&&!moved&&!multi){
-                if(pending){removeCallbacks(click);pending=false;press(4);}
-                else{pending=true;tapX=x;tapY=y;postDelayed(click,210);}
+            else if(action==MotionEvent.ACTION_UP){
+                if(multi){if(!scrolled&&e.getEventTime()-e.getDownTime()<450)press(4);}
+                else if(!moved)press(1);
             }
             drag=false;
         }
